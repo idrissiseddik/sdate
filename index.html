@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Gestion Stock Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    
+    <style>
+        :root { 
+            --bg-color: #f4f6f9; 
+            --text-color: #212529; 
+            --card-bg: #ffffff; 
+            --footer-bg: #ffffff; 
+            --input-bg: #ffffff;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+        }
+        .dark-mode { 
+            --bg-color: #121212; 
+            --text-color: #e0e0e0; 
+            --card-bg: #1e1e1e; 
+            --footer-bg: #2d2d2d; 
+            --input-bg: #333333;
+            --text-muted: #a0a0a0;
+            --border-color: #444444;
+        }
+        
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            padding-top: 70px; 
+            padding-bottom: 70px; 
+            transition: 0.3s; 
+        }
+        
+        .card, .product-card { 
+            background-color: var(--card-bg) !important; 
+            color: var(--text-color) !important; 
+        }
+        
+        .form-control { 
+            background-color: var(--input-bg) !important; 
+            color: var(--text-color) !important; 
+            border: 1px solid var(--border-color); 
+        }
+        
+        .form-control::placeholder {
+            color: var(--text-muted) !important;
+            opacity: 0.7;
+        }
+        
+        .fixed-header { 
+            position: fixed; 
+            top: 0; 
+            width: 100%; 
+            z-index: 1000; 
+            background: #1e293b; 
+            color: white; 
+            padding: 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        
+        .fixed-footer { 
+            position: fixed; 
+            bottom: 0; 
+            width: 100%; 
+            background: var(--footer-bg); 
+            border-top: 1px solid var(--border-color); 
+            padding: 10px; 
+            text-align: center; 
+            color: var(--text-color); 
+        }
+        
+        .product-card { 
+            border-radius: 12px; 
+            margin-bottom: 12px; 
+            padding: 15px; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1); 
+            cursor: pointer; 
+            transition: transform 0.2s; 
+            border: 1px solid var(--border-color);
+        }
+        
+        .product-card:hover { 
+            transform: translateX(5px); 
+        }
+        
+        .status-danger { 
+            border-left: 6px solid #ef4444; 
+            background: rgba(239,68,68,0.1); 
+        }
+        
+        .status-warning { 
+            border-left: 6px solid #f59e0b; 
+            background: rgba(245,158,11,0.1); 
+        }
+        
+        .status-good { 
+            border-left: 6px solid #10b981; 
+            background: rgba(16,185,129,0.05); 
+        }
+        
+        /* Style pour les filtres - version mobile avec scroll */
+        .filters-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        .filters-scroll {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 4px 0 8px 0;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+        
+        .filters-scroll::-webkit-scrollbar {
+            height: 3px;
+        }
+        
+        .filters-scroll::-webkit-scrollbar-track {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+        
+        .filters-scroll::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+        
+        .filter-btn { 
+            cursor: pointer; 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            border: 1px solid var(--border-color); 
+            background: var(--card-bg); 
+            color: var(--text-color); 
+            transition: 0.2s; 
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        
+        .filter-btn.active { 
+            background: #3b82f6; 
+            color: white !important; 
+            border-color: #3b82f6; 
+        }
+        
+        .filter-btn:hover { 
+            background: #3b82f6; 
+            color: white; 
+        }
+        
+        /* Indicateur de scroll pour mobile */
+        .scroll-indicator {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 30px;
+            background: linear-gradient(90deg, transparent, var(--bg-color));
+            pointer-events: none;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .scroll-indicator {
+                display: block;
+            }
+        }
+        
+        #reader { 
+            border-radius: 12px; 
+            overflow: hidden; 
+            margin-bottom: 10px; 
+            display: none; 
+        }
+        
+        .expiry-badge { 
+            font-size: 0.7rem; 
+            padding: 2px 8px; 
+            border-radius: 20px; 
+            display: inline-block; 
+            margin-top: 5px; 
+        }
+        
+        .badge-danger { 
+            background: #ef4444; 
+            color: white; 
+        }
+        
+        .badge-warning { 
+            background: #f59e0b; 
+            color: #1a1a1a; 
+        }
+        
+        .badge-good { 
+            background: #10b981; 
+            color: white; 
+        }
+        
+        .empty-state { 
+            text-align: center; 
+            padding: 40px; 
+            opacity: 0.6; 
+            color: var(--text-color);
+        }
+        
+        .btn-refresh { 
+            position: fixed; 
+            bottom: 80px; 
+            right: 20px; 
+            z-index: 999; 
+            border-radius: 50%; 
+            width: 50px; 
+            height: 50px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        /* Amélioration des icônes et textes */
+        .fa, .fas, .far {
+            opacity: 0.9;
+        }
+        
+        /* Style pour le code produit */
+        .product-code {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted) !important;
+        }
+        
+        /* Style pour la date */
+        .product-date {
+            font-size: 0.85rem;
+            color: var(--text-muted) !important;
+        }
+        
+        /* Amélioration du bouton scanner sur mobile */
+        @media (max-width: 768px) {
+            .btn-secondary {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+            
+            .fixed-header h1, .fixed-header span {
+                font-size: 16px;
+            }
+            
+            .product-card {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body class="dark-mode"> 
+    <header class="fixed-header">
+        <span class="fw-bold"><i class="fa fa-boxes me-2"></i>Stock Manager Pro</span>
+        <button class="btn btn-sm btn-outline-light" onclick="toggleDarkMode()"><i class="fa fa-moon"></i></button>
+    </header>
+
+    <div class="container mt-3">
+        <div class="card p-3 mb-4 shadow-sm">
+            <form id="productForm">
+                <input type="text" id="prodName" class="form-control mb-2" placeholder="Nom du produit" required>
+                <div class="input-group mb-2">
+                    <input type="text" id="prodCode" class="form-control" placeholder="Code barre / QR Code">
+                    <button type="button" class="btn btn-secondary" onclick="startScanner()"><i class="fa fa-camera"></i> Scanner</button>
+                </div>
+                <div id="reader"></div>
+                <input type="date" id="prodExpiry" class="form-control mb-3" required>
+                <button type="submit" class="btn btn-primary w-100"><i class="fa fa-plus me-1"></i>Ajouter au stock</button>
+            </form>
+        </div>
+
+        <!-- Filtres avec scroll horizontal -->
+        <div class="filters-wrapper">
+            <div class="filters-scroll" id="filtersScroll">
+                <div class="filter-btn active" data-filter="all" onclick="filterData('all', this)">📦 Tous</div>
+                <div class="filter-btn" data-filter="good" onclick="filterData('good', this)">✅ Sains</div>
+                <div class="filter-btn" data-filter="warning" onclick="filterData('warning', this)">⚠️ ≤ 6 jours</div>
+                <div class="filter-btn" data-filter="danger" onclick="filterData('danger', this)">❌ Expirés</div>
+                <div class="filter-btn" data-filter="expired_today" onclick="filterData('expired_today', this)">📅 Expire aujourd'hui</div>
+                <div class="filter-btn" data-filter="this_week" onclick="filterData('this_week', this)">📆 Cette semaine</div>
+                <div class="filter-btn" data-filter="next_week" onclick="filterData('next_week', this)">📆 Semaine prochaine</div>
+                <div class="filter-btn" data-filter="out_of_stock" onclick="filterData('out_of_stock', this)">⚠️ Stock critique</div>
+            </div>
+            <div class="scroll-indicator"></div>
+        </div>
+        
+        <div id="productList">
+            <div class="empty-state">Chargement...</div>
+        </div>
+    </div>
+
+    <button class="btn btn-primary btn-refresh" onclick="manualRefresh()" title="Rafraîchir">
+        <i class="fa fa-sync-alt"></i>
+    </button>
+
+    <footer class="fixed-footer small">
+        <i class="fa fa-code-branch"></i> M. Seddik ELidrissi &copy; 2026
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Configuration
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwBMMqmEwisBhUiZOJKrZLpBpXFIShvTXan7KTOvjbzzzCl5Efkun1qZBKfGCoR5Znc/exec";
+        
+        let allProducts = [];
+        let currentFilter = 'all';
+        let currentScanner = null;
+
+        console.log("✅ Application démarrée");
+
+        // Fonction escapeHtml
+        function escapeHtml(str) {
+            if (str === undefined || str === null) return '';
+            const stringValue = String(str);
+            return stringValue.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // Lire les données
+        async function fetchData() {
+            try {
+                const url = `${SCRIPT_URL}?action=get&t=${Date.now()}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (Array.isArray(data)) {
+                    allProducts = data;
+                    console.log(`✅ ${allProducts.length} produits chargés`);
+                } else {
+                    allProducts = [];
+                }
+                
+                render();
+                
+            } catch (e) {
+                console.error("❌ Erreur fetchData:", e);
+                document.getElementById('productList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa fa-exclamation-triangle" style="font-size: 48px; color: #ef4444;"></i>
+                        <p class="mt-3">Erreur de connexion</p>
+                        <button class="btn btn-primary mt-2" onclick="fetchData()">Réessayer</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Rafraîchissement manuel
+        async function manualRefresh() {
+            const btn = document.querySelector('.btn-refresh');
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
+            await fetchData();
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fa fa-sync-alt"></i>';
+            }, 500);
+            Swal.fire({
+                icon: 'success',
+                title: 'Actualisé !',
+                text: `${allProducts.length} produits dans le stock`,
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        // Envoyer au serveur
+        async function syncToServer(action, data) {
+            try {
+                let url = `${SCRIPT_URL}?action=${action}&t=${Date.now()}`;
+                
+                if (action === 'add') {
+                    url += `&id=${encodeURIComponent(data.id)}&name=${encodeURIComponent(data.name)}&code=${encodeURIComponent(data.code)}&expiry=${encodeURIComponent(data.expiry)}`;
+                } else if (action === 'edit') {
+                    url += `&id=${encodeURIComponent(data.id)}&expiry=${encodeURIComponent(data.expiry)}`;
+                } else if (action === 'delete') {
+                    url += `&id=${encodeURIComponent(data.id)}`;
+                }
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                return result.success === true;
+            } catch (e) {
+                console.error("❌ Erreur sync:", e);
+                return false;
+            }
+        }
+
+        // Statut et jours restants
+        function getStatusAndDays(expiryDate) {
+            if (!expiryDate) return { status: 'good', diff: 999 };
+            
+            let expiry;
+            if (typeof expiryDate === 'string' && expiryDate.includes('/')) {
+                const parts = expiryDate.split('/');
+                expiry = new Date(parts[2], parts[1] - 1, parts[0]);
+            } else {
+                expiry = new Date(expiryDate);
+            }
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            expiry.setHours(0, 0, 0, 0);
+            const diff = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+            
+            let status = 'good';
+            if (diff < 0) status = 'danger';
+            else if (diff <= 6) status = 'warning';
+            
+            return { status, diff };
+        }
+
+        function getStatusText(diff) {
+            if (diff < 0) return `Expiré depuis ${Math.abs(diff)}j`;
+            if (diff === 0) return "Expire aujourd'hui !";
+            if (diff <= 6) return `Expire dans ${diff}j`;
+            return `Valide (${diff}j restants)`;
+        }
+
+        // Filtrer les produits selon la catégorie
+        function filterProducts(product, filterType) {
+            if (!product || !product.expiry) return false;
+            
+            const { status, diff } = getStatusAndDays(product.expiry);
+            
+            switch(filterType) {
+                case 'all':
+                    return true;
+                case 'good':
+                    return status === 'good';
+                case 'warning':
+                    return status === 'warning';
+                case 'danger':
+                    return status === 'danger';
+                case 'expired_today':
+                    return diff === 0;
+                case 'this_week':
+                    return diff > 0 && diff <= 7;
+                case 'next_week':
+                    return diff > 7 && diff <= 14;
+                case 'out_of_stock':
+                    return diff <= 3;
+                default:
+                    return true;
+            }
+        }
+
+        // Afficher les produits
+        function render() {
+            const list = document.getElementById('productList');
+            
+            if (!allProducts || allProducts.length === 0) {
+                list.innerHTML = `<div class="empty-state">
+                    <i class="fa fa-box-open" style="font-size: 48px;"></i>
+                    <p class="mt-3">Aucun produit dans le stock</p>
+                    <p class="small text-muted-custom">Ajoutez votre premier produit !</p>
+                </div>`;
+                return;
+            }
+            
+            const filtered = allProducts.filter(p => filterProducts(p, currentFilter));
+            
+            if (filtered.length === 0) {
+                let message = "Aucun produit dans cette catégorie";
+                list.innerHTML = `<div class="empty-state">
+                    <i class="fa fa-filter" style="font-size: 48px;"></i>
+                    <p class="mt-3">${message}</p>
+                </div>`;
+                return;
+            }
+            
+            list.innerHTML = '';
+            
+            filtered.forEach(p => {
+                const { status, diff } = getStatusAndDays(p.expiry);
+                const div = document.createElement('div');
+                div.className = `product-card status-${status} mb-2`;
+                div.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div style="flex:1;">
+                            <div class="fw-bold fs-5 mb-1">${escapeHtml(p.name)}</div>
+                            <div class="product-code mb-1">
+                                <i class="fa fa-barcode"></i> ${escapeHtml(p.code)}
+                            </div>
+                            <div class="product-date mb-1">
+                                <i class="fa fa-calendar-alt"></i> Expiration: ${escapeHtml(p.expiry)}
+                            </div>
+                            <div class="expiry-badge badge-${status}">
+                                ${getStatusText(diff)}
+                            </div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <button onclick="editProduct('${p.id}', '${p.expiry}')" class="btn btn-sm" style="color: #3b82f6; background: transparent;">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                            <button onclick="deleteProduct('${p.id}')" class="btn btn-sm" style="color: #ef4444; background: transparent;">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // Ajouter un produit
+        async function addProduct(name, code, expiry) {
+            const formattedExpiry = expiry.split('-').reverse().join('/');
+            
+            const newProduct = {
+                id: Date.now().toString(),
+                name: name.trim(),
+                code: code.trim() || `AUTO-${Date.now()}`,
+                expiry: formattedExpiry
+            };
+            
+            Swal.fire({ 
+                title: 'Enregistrement...', 
+                allowOutsideClick: false, 
+                didOpen: () => Swal.showLoading() 
+            });
+            
+            const success = await syncToServer('add', newProduct);
+            
+            if (success) {
+                await fetchData();
+                Swal.fire({ 
+                    icon: 'success', 
+                    title: 'Produit ajouté !', 
+                    text: `${name} a été ajouté au stock`,
+                    timer: 2000, 
+                    showConfirmButton: false 
+                });
+                return true;
+            } else {
+                Swal.fire({ 
+                    icon: 'error', 
+                    title: 'Erreur', 
+                    text: 'Échec de l\'enregistrement.' 
+                });
+                return false;
+            }
+        }
+
+        // Modifier
+        async function editProduct(id, currentExpiry) {
+            const product = allProducts.find(p => String(p.id) === String(id));
+            if (!product) return;
+            
+            let inputDate = currentExpiry;
+            if (currentExpiry && currentExpiry.includes('/')) {
+                const parts = currentExpiry.split('/');
+                inputDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            
+            const { value: date } = await Swal.fire({
+                title: 'Modifier la date d\'expiration',
+                html: `<p>Produit: <strong>${escapeHtml(product.name)}</strong></p>`,
+                input: 'date',
+                inputValue: inputDate,
+                showCancelButton: true,
+                confirmButtonText: 'Modifier',
+                cancelButtonText: 'Annuler'
+            });
+            
+            if (date) {
+                const formattedDate = date.split('-').reverse().join('/');
+                Swal.fire({ 
+                    title: 'Mise à jour...', 
+                    allowOutsideClick: false, 
+                    didOpen: () => Swal.showLoading() 
+                });
+                
+                const success = await syncToServer('edit', { id, expiry: formattedDate });
+                
+                if (success) {
+                    await fetchData();
+                    Swal.fire('Succès', 'Date modifiée avec succès', 'success');
+                } else {
+                    Swal.fire('Erreur', 'Modification échouée', 'error');
+                }
+            }
+        }
+
+        // Supprimer
+        async function deleteProduct(id) {
+            const product = allProducts.find(p => String(p.id) === String(id));
+            if (!product) return;
+            
+            const result = await Swal.fire({
+                title: 'Confirmer la suppression',
+                html: `Supprimer <strong>${escapeHtml(product.name)}</strong> ?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'Oui, supprimer',
+                cancelButtonText: 'Annuler'
+            });
+            
+            if (result.isConfirmed) {
+                Swal.fire({ 
+                    title: 'Suppression...', 
+                    allowOutsideClick: false, 
+                    didOpen: () => Swal.showLoading() 
+                });
+                
+                const success = await syncToServer('delete', { id });
+                
+                if (success) {
+                    await fetchData();
+                    Swal.fire('Supprimé !', 'Produit retiré du stock', 'success');
+                } else {
+                    Swal.fire('Erreur', 'Suppression échouée', 'error');
+                }
+            }
+        }
+
+        // Scanner
+        async function startScanner() {
+            const readerDiv = document.getElementById('reader');
+            const codeInput = document.getElementById('prodCode');
+            
+            if (currentScanner) {
+                try {
+                    await currentScanner.stop();
+                } catch(e) {}
+                currentScanner = null;
+            }
+            
+            readerDiv.style.display = 'block';
+            readerDiv.innerHTML = '<div class="text-center p-3">🔍 Activation caméra...</div>';
+            
+            try {
+                const html5QrCode = new Html5Qrcode("reader");
+                currentScanner = html5QrCode;
+                
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: { width: 250, height: 250 } },
+                    (decodedText) => {
+                        codeInput.value = decodedText;
+                        html5QrCode.stop();
+                        readerDiv.style.display = 'none';
+                        currentScanner = null;
+                        Swal.fire({ 
+                            icon: 'success', 
+                            title: 'Code scanné', 
+                            text: decodedText,
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                    },
+                    () => {}
+                );
+            } catch (err) {
+                console.error("Scanner error:", err);
+                readerDiv.style.display = 'none';
+                Swal.fire('Erreur', 'Impossible d\'accéder à la caméra.', 'error');
+                currentScanner = null;
+            }
+        }
+
+        // Filtres
+        function filterData(type, btn) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            render();
+        }
+
+        // Dark mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Initialisation
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Formulaire
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('prodName').value;
+            const code = document.getElementById('prodCode').value;
+            const expiry = document.getElementById('prodExpiry').value;
+            
+            if (!name || !expiry) {
+                Swal.fire('Erreur', 'Nom et date d\'expiration requis', 'error');
+                return;
+            }
+            
+            const success = await addProduct(name, code, expiry);
+            if (success) {
+                document.getElementById('productForm').reset();
+                document.getElementById('prodCode').value = '';
+            }
+        });
+
+        // Démarrer l'application
+        fetchData();
+        
+        // Rafraîchissement toutes les 30 secondes
+        setInterval(() => {
+            fetchData();
+        }, 30000);
+    </script>
+</body>
+</html>
