@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Gestion Stock Pro</title>
+    <title>Gestion Stock Pro - Sécurisé</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
@@ -35,6 +35,174 @@
             padding-top: 70px; 
             padding-bottom: 70px; 
             transition: 0.3s; 
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        /* Page de verrouillage plein écran */
+        .lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+        
+        .lock-screen.error-mode {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .lock-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        .dark-mode .lock-card {
+            background: rgba(30, 30, 30, 0.95);
+            color: #e0e0e0;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .lock-icon {
+            font-size: 80px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .error-mode .lock-icon {
+            color: #fff;
+        }
+        
+        .lock-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .dark-mode .lock-title {
+            color: #e0e0e0;
+        }
+        
+        .lock-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .dark-mode .lock-subtitle {
+            color: #aaa;
+        }
+        
+        .lock-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 2px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .lock-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        
+        .error-mode .lock-input {
+            border-color: #fff;
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .lock-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+        
+        .lock-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+        
+        .retry-btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            border: 2px solid #fff;
+            border-radius: 12px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: none;
+        }
+        
+        .retry-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .error-message {
+            color: #fff;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        /* Contenu principal - caché par défaut */
+        .main-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .main-content.show {
+            display: block;
+            opacity: 1;
         }
         
         .card, .product-card { 
@@ -106,7 +274,7 @@
             background: rgba(16,185,129,0.05); 
         }
         
-        /* Style pour les filtres - version mobile avec scroll */
+        /* Filtres avec scroll */
         .filters-wrapper {
             position: relative;
             width: 100%;
@@ -162,7 +330,6 @@
             color: white; 
         }
         
-        /* Indicateur de scroll pour mobile */
         .scroll-indicator {
             position: absolute;
             right: 0;
@@ -228,32 +395,24 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.2);
         }
         
-        /* Amélioration des icônes et textes */
-        .fa, .fas, .far {
-            opacity: 0.9;
-        }
-        
-        /* Style pour le code produit */
         .product-code {
             font-family: monospace;
             font-size: 0.85rem;
             color: var(--text-muted) !important;
         }
         
-        /* Style pour la date */
         .product-date {
             font-size: 0.85rem;
             color: var(--text-muted) !important;
         }
         
-        /* Amélioration du bouton scanner sur mobile */
         @media (max-width: 768px) {
             .btn-secondary {
                 font-size: 14px;
                 padding: 8px 12px;
             }
             
-            .fixed-header h1, .fixed-header span {
+            .fixed-header span {
                 font-size: 16px;
             }
             
@@ -261,68 +420,201 @@
                 padding: 12px;
             }
         }
+        
+        /* Bouton déconnexion */
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            margin-left: 10px;
+        }
+        
+        .logout-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
     </style>
 </head>
-<body class="dark-mode"> 
-    <header class="fixed-header">
-        <span class="fw-bold"><i class="fa fa-boxes me-2"></i>Stock Manager Pro</span>
-        <button class="btn btn-sm btn-outline-light" onclick="toggleDarkMode()"><i class="fa fa-moon"></i></button>
-    </header>
-
-    <div class="container mt-3">
-        <div class="card p-3 mb-4 shadow-sm">
-            <form id="productForm">
-                <input type="text" id="prodName" class="form-control mb-2" placeholder="Nom du produit" required>
-                <div class="input-group mb-2">
-                    <input type="text" id="prodCode" class="form-control" placeholder="Code barre / QR Code">
-                    <button type="button" class="btn btn-secondary" onclick="startScanner()"><i class="fa fa-camera"></i> Scanner</button>
-                </div>
-                <div id="reader"></div>
-                <input type="date" id="prodExpiry" class="form-control mb-3" required>
-                <button type="submit" class="btn btn-primary w-100"><i class="fa fa-plus me-1"></i>Ajouter au stock</button>
-            </form>
-        </div>
-
-        <!-- Filtres avec scroll horizontal -->
-        <div class="filters-wrapper">
-            <div class="filters-scroll" id="filtersScroll">
-                <div class="filter-btn active" data-filter="all" onclick="filterData('all', this)">📦 Tous</div>
-                <div class="filter-btn" data-filter="good" onclick="filterData('good', this)">✅ Sains</div>
-                <div class="filter-btn" data-filter="warning" onclick="filterData('warning', this)">⚠️ ≤ 6 jours</div>
-                <div class="filter-btn" data-filter="danger" onclick="filterData('danger', this)">❌ Expirés</div>
-                <div class="filter-btn" data-filter="expired_today" onclick="filterData('expired_today', this)">📅 Expire aujourd'hui</div>
-                <div class="filter-btn" data-filter="this_week" onclick="filterData('this_week', this)">📆 Cette semaine</div>
-                <div class="filter-btn" data-filter="next_week" onclick="filterData('next_week', this)">📆 Semaine prochaine</div>
-                <div class="filter-btn" data-filter="out_of_stock" onclick="filterData('out_of_stock', this)">⚠️ Stock critique</div>
+<body>
+    <!-- Page de verrouillage -->
+    <div class="lock-screen" id="lockScreen">
+        <div class="lock-card">
+            <div class="lock-icon">
+                <i class="fa fa-lock"></i>
             </div>
-            <div class="scroll-indicator"></div>
-        </div>
-        
-        <div id="productList">
-            <div class="empty-state">Chargement...</div>
+            <div class="lock-title">Accès Sécurisé</div>
+            <div class="lock-subtitle">Veuillez entrer le mot de passe</div>
+            <div class="error-message" id="errorMessage">
+                <i class="fa fa-exclamation-triangle"></i> Mot de passe incorrect
+            </div>
+            <input type="password" id="passwordInput" class="lock-input" placeholder="Mot de passe" autocomplete="off">
+            <button class="lock-btn" onclick="checkPassword()">
+                <i class="fa fa-arrow-right"></i> Accéder
+            </button>
+            <button class="retry-btn" id="retryBtn" onclick="resetLockScreen()">
+                <i class="fa fa-redo"></i> Réessayer
+            </button>
         </div>
     </div>
 
-    <button class="btn btn-primary btn-refresh" onclick="manualRefresh()" title="Rafraîchir">
-        <i class="fa fa-sync-alt"></i>
-    </button>
+    <!-- Contenu principal -->
+    <div class="main-content" id="mainContent">
+        <header class="fixed-header">
+            <span class="fw-bold"><i class="fa fa-boxes me-2"></i>Stock Manager Pro</span>
+            <div>
+                <button class="btn btn-sm btn-outline-light" onclick="toggleDarkMode()"><i class="fa fa-moon"></i></button>
+                <button class="btn btn-sm logout-btn" onclick="logout()"><i class="fa fa-sign-out-alt"></i> Déconnexion</button>
+            </div>
+        </header>
 
-    <footer class="fixed-footer small">
-        <i class="fa fa-code-branch"></i> M. Seddik ELidrissi &copy; 2026
-    </footer>
+        <div class="container mt-3">
+            <div class="card p-3 mb-4 shadow-sm">
+                <form id="productForm">
+                    <input type="text" id="prodName" class="form-control mb-2" placeholder="Nom du produit" required>
+                    <div class="input-group mb-2">
+                        <input type="text" id="prodCode" class="form-control" placeholder="Code barre / QR Code">
+                        <button type="button" class="btn btn-secondary" onclick="startScanner()"><i class="fa fa-camera"></i> Scanner</button>
+                    </div>
+                    <div id="reader"></div>
+                    <input type="date" id="prodExpiry" class="form-control mb-3" required>
+                    <button type="submit" class="btn btn-primary w-100"><i class="fa fa-plus me-1"></i>Ajouter au stock</button>
+                </form>
+            </div>
+
+            <div class="filters-wrapper">
+                <div class="filters-scroll" id="filtersScroll">
+                    <div class="filter-btn active" data-filter="all" onclick="filterData('all', this)">📦 Tous</div>
+                    <div class="filter-btn" data-filter="good" onclick="filterData('good', this)">✅ Sains</div>
+                    <div class="filter-btn" data-filter="warning" onclick="filterData('warning', this)">⚠️ ≤ 6 jours</div>
+                    <div class="filter-btn" data-filter="danger" onclick="filterData('danger', this)">❌ Expirés</div>
+                    <div class="filter-btn" data-filter="expired_today" onclick="filterData('expired_today', this)">📅 Expire aujourd'hui</div>
+                    <div class="filter-btn" data-filter="this_week" onclick="filterData('this_week', this)">📆 Cette semaine</div>
+                    <div class="filter-btn" data-filter="next_week" onclick="filterData('next_week', this)">📆 Semaine prochaine</div>
+                    <div class="filter-btn" data-filter="out_of_stock" onclick="filterData('out_of_stock', this)">⚠️ Stock critique</div>
+                </div>
+                <div class="scroll-indicator"></div>
+            </div>
+            
+            <div id="productList">
+                <div class="empty-state">Chargement...</div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary btn-refresh" onclick="manualRefresh()" title="Rafraîchir">
+            <i class="fa fa-sync-alt"></i>
+        </button>
+
+        <footer class="fixed-footer small">
+            <i class="fa fa-code-branch"></i> M. Seddik ELidrissi &copy; 2026
+        </footer>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        // Configuration
+        // ==================== CONFIGURATION ====================
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwBMMqmEwisBhUiZOJKrZLpBpXFIShvTXan7KTOvjbzzzCl5Efkun1qZBKfGCoR5Znc/exec";
+        const CORRECT_PASSWORD = "Seddik";
         
         let allProducts = [];
         let currentFilter = 'all';
         let currentScanner = null;
+        let isAuthenticated = false;
 
-        console.log("✅ Application démarrée");
+        // ==================== GESTION DU MOT DE PASSE ====================
+        
+        function checkPassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const lockScreen = document.getElementById('lockScreen');
+            const mainContent = document.getElementById('mainContent');
+            const errorMessage = document.getElementById('errorMessage');
+            const retryBtn = document.getElementById('retryBtn');
+            const password = passwordInput.value;
+            
+            if (password === CORRECT_PASSWORD) {
+                // Mot de passe correct
+                isAuthenticated = true;
+                lockScreen.style.opacity = '0';
+                setTimeout(() => {
+                    lockScreen.style.display = 'none';
+                    mainContent.classList.add('show');
+                    // Initialiser l'application après déverrouillage
+                    initializeApp();
+                }, 500);
+            } else {
+                // Mot de passe incorrect
+                lockScreen.classList.add('error-mode');
+                errorMessage.style.display = 'block';
+                retryBtn.style.display = 'block';
+                passwordInput.value = '';
+                passwordInput.placeholder = 'Mot de passe incorrect';
+                passwordInput.style.borderColor = '#fff';
+                
+                // Vibrer si supporté (mobile)
+                if (navigator.vibrate) {
+                    navigator.vibrate(200);
+                }
+                
+                // Focus sur l'input
+                setTimeout(() => {
+                    passwordInput.focus();
+                }, 100);
+            }
+        }
+        
+        function resetLockScreen() {
+            const lockScreen = document.getElementById('lockScreen');
+            const passwordInput = document.getElementById('passwordInput');
+            const errorMessage = document.getElementById('errorMessage');
+            const retryBtn = document.getElementById('retryBtn');
+            
+            // Réinitialiser l'affichage
+            lockScreen.classList.remove('error-mode');
+            errorMessage.style.display = 'none';
+            retryBtn.style.display = 'none';
+            passwordInput.value = '';
+            passwordInput.placeholder = 'Mot de passe';
+            passwordInput.style.borderColor = '';
+            
+            // Focus
+            setTimeout(() => {
+                passwordInput.focus();
+            }, 100);
+        }
+        
+        function logout() {
+            // Déconnexion
+            isAuthenticated = false;
+            const lockScreen = document.getElementById('lockScreen');
+            const mainContent = document.getElementById('mainContent');
+            
+            // Cacher le contenu
+            mainContent.classList.remove('show');
+            
+            // Réinitialiser l'écran de verrouillage
+            lockScreen.style.display = 'flex';
+            lockScreen.style.opacity = '1';
+            lockScreen.classList.remove('error-mode');
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('retryBtn').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordInput').placeholder = 'Mot de passe';
+            document.getElementById('passwordInput').style.borderColor = '';
+            
+            // Focus sur le champ mot de passe
+            setTimeout(() => {
+                document.getElementById('passwordInput').focus();
+            }, 100);
+        }
+        
+        // Empêcher la fermeture de la page avec F12 ou autres raccourcis (optionnel)
+        document.addEventListener('keydown', function(e) {
+            if (!isAuthenticated && e.key === 'Enter') {
+                checkPassword();
+            }
+        });
 
-        // Fonction escapeHtml
+        // ==================== FONCTIONS PRINCIPALES ====================
+        
         function escapeHtml(str) {
             if (str === undefined || str === null) return '';
             const stringValue = String(str);
@@ -334,7 +626,6 @@
             });
         }
 
-        // Lire les données
         async function fetchData() {
             try {
                 const url = `${SCRIPT_URL}?action=get&t=${Date.now()}`;
@@ -343,15 +634,13 @@
                 
                 if (Array.isArray(data)) {
                     allProducts = data;
-                    console.log(`✅ ${allProducts.length} produits chargés`);
                 } else {
                     allProducts = [];
                 }
                 
                 render();
-                
             } catch (e) {
-                console.error("❌ Erreur fetchData:", e);
+                console.error("Erreur:", e);
                 document.getElementById('productList').innerHTML = `
                     <div class="empty-state">
                         <i class="fa fa-exclamation-triangle" style="font-size: 48px; color: #ef4444;"></i>
@@ -362,7 +651,6 @@
             }
         }
 
-        // Rafraîchissement manuel
         async function manualRefresh() {
             const btn = document.querySelector('.btn-refresh');
             btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
@@ -379,7 +667,6 @@
             });
         }
 
-        // Envoyer au serveur
         async function syncToServer(action, data) {
             try {
                 let url = `${SCRIPT_URL}?action=${action}&t=${Date.now()}`;
@@ -394,15 +681,13 @@
                 
                 const response = await fetch(url);
                 const result = await response.json();
-                
                 return result.success === true;
             } catch (e) {
-                console.error("❌ Erreur sync:", e);
+                console.error("Erreur sync:", e);
                 return false;
             }
         }
 
-        // Statut et jours restants
         function getStatusAndDays(expiryDate) {
             if (!expiryDate) return { status: 'good', diff: 999 };
             
@@ -433,35 +718,23 @@
             return `Valide (${diff}j restants)`;
         }
 
-        // Filtrer les produits selon la catégorie
         function filterProducts(product, filterType) {
             if (!product || !product.expiry) return false;
-            
             const { status, diff } = getStatusAndDays(product.expiry);
             
             switch(filterType) {
-                case 'all':
-                    return true;
-                case 'good':
-                    return status === 'good';
-                case 'warning':
-                    return status === 'warning';
-                case 'danger':
-                    return status === 'danger';
-                case 'expired_today':
-                    return diff === 0;
-                case 'this_week':
-                    return diff > 0 && diff <= 7;
-                case 'next_week':
-                    return diff > 7 && diff <= 14;
-                case 'out_of_stock':
-                    return diff <= 3;
-                default:
-                    return true;
+                case 'all': return true;
+                case 'good': return status === 'good';
+                case 'warning': return status === 'warning';
+                case 'danger': return status === 'danger';
+                case 'expired_today': return diff === 0;
+                case 'this_week': return diff > 0 && diff <= 7;
+                case 'next_week': return diff > 7 && diff <= 14;
+                case 'out_of_stock': return diff <= 3;
+                default: return true;
             }
         }
 
-        // Afficher les produits
         function render() {
             const list = document.getElementById('productList');
             
@@ -469,7 +742,7 @@
                 list.innerHTML = `<div class="empty-state">
                     <i class="fa fa-box-open" style="font-size: 48px;"></i>
                     <p class="mt-3">Aucun produit dans le stock</p>
-                    <p class="small text-muted-custom">Ajoutez votre premier produit !</p>
+                    <p class="small">Ajoutez votre premier produit !</p>
                 </div>`;
                 return;
             }
@@ -477,10 +750,9 @@
             const filtered = allProducts.filter(p => filterProducts(p, currentFilter));
             
             if (filtered.length === 0) {
-                let message = "Aucun produit dans cette catégorie";
                 list.innerHTML = `<div class="empty-state">
                     <i class="fa fa-filter" style="font-size: 48px;"></i>
-                    <p class="mt-3">${message}</p>
+                    <p class="mt-3">Aucun produit dans cette catégorie</p>
                 </div>`;
                 return;
             }
@@ -519,7 +791,6 @@
             });
         }
 
-        // Ajouter un produit
         async function addProduct(name, code, expiry) {
             const formattedExpiry = expiry.split('-').reverse().join('/');
             
@@ -530,35 +801,20 @@
                 expiry: formattedExpiry
             };
             
-            Swal.fire({ 
-                title: 'Enregistrement...', 
-                allowOutsideClick: false, 
-                didOpen: () => Swal.showLoading() 
-            });
+            Swal.fire({ title: 'Enregistrement...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             
             const success = await syncToServer('add', newProduct);
             
             if (success) {
                 await fetchData();
-                Swal.fire({ 
-                    icon: 'success', 
-                    title: 'Produit ajouté !', 
-                    text: `${name} a été ajouté au stock`,
-                    timer: 2000, 
-                    showConfirmButton: false 
-                });
+                Swal.fire({ icon: 'success', title: 'Produit ajouté !', text: `${name} a été ajouté au stock`, timer: 2000, showConfirmButton: false });
                 return true;
             } else {
-                Swal.fire({ 
-                    icon: 'error', 
-                    title: 'Erreur', 
-                    text: 'Échec de l\'enregistrement.' 
-                });
+                Swal.fire({ icon: 'error', title: 'Erreur', text: 'Échec de l\'enregistrement.' });
                 return false;
             }
         }
 
-        // Modifier
         async function editProduct(id, currentExpiry) {
             const product = allProducts.find(p => String(p.id) === String(id));
             if (!product) return;
@@ -581,11 +837,7 @@
             
             if (date) {
                 const formattedDate = date.split('-').reverse().join('/');
-                Swal.fire({ 
-                    title: 'Mise à jour...', 
-                    allowOutsideClick: false, 
-                    didOpen: () => Swal.showLoading() 
-                });
+                Swal.fire({ title: 'Mise à jour...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
                 
                 const success = await syncToServer('edit', { id, expiry: formattedDate });
                 
@@ -598,7 +850,6 @@
             }
         }
 
-        // Supprimer
         async function deleteProduct(id) {
             const product = allProducts.find(p => String(p.id) === String(id));
             if (!product) return;
@@ -614,11 +865,7 @@
             });
             
             if (result.isConfirmed) {
-                Swal.fire({ 
-                    title: 'Suppression...', 
-                    allowOutsideClick: false, 
-                    didOpen: () => Swal.showLoading() 
-                });
+                Swal.fire({ title: 'Suppression...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
                 
                 const success = await syncToServer('delete', { id });
                 
@@ -631,7 +878,6 @@
             }
         }
 
-        // Scanner
         async function startScanner() {
             const readerDiv = document.getElementById('reader');
             const codeInput = document.getElementById('prodCode');
@@ -658,25 +904,17 @@
                         html5QrCode.stop();
                         readerDiv.style.display = 'none';
                         currentScanner = null;
-                        Swal.fire({ 
-                            icon: 'success', 
-                            title: 'Code scanné', 
-                            text: decodedText,
-                            timer: 1500,
-                            showConfirmButton: false
-                        });
+                        Swal.fire({ icon: 'success', title: 'Code scanné', text: decodedText, timer: 1500, showConfirmButton: false });
                     },
                     () => {}
                 );
             } catch (err) {
-                console.error("Scanner error:", err);
                 readerDiv.style.display = 'none';
                 Swal.fire('Erreur', 'Impossible d\'accéder à la caméra.', 'error');
                 currentScanner = null;
             }
         }
 
-        // Filtres
         function filterData(type, btn) {
             currentFilter = type;
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -684,43 +922,42 @@
             render();
         }
 
-        // Dark mode
         function toggleDarkMode() {
             document.body.classList.toggle('dark-mode');
             localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
         }
 
-        // Initialisation
-        if (localStorage.getItem('darkMode') === 'true') {
-            document.body.classList.add('dark-mode');
+        function initializeApp() {
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+            
+            document.getElementById('productForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('prodName').value;
+                const code = document.getElementById('prodCode').value;
+                const expiry = document.getElementById('prodExpiry').value;
+                
+                if (!name || !expiry) {
+                    Swal.fire('Erreur', 'Nom et date d\'expiration requis', 'error');
+                    return;
+                }
+                
+                const success = await addProduct(name, code, expiry);
+                if (success) {
+                    document.getElementById('productForm').reset();
+                    document.getElementById('prodCode').value = '';
+                }
+            });
+            
+            fetchData();
+            setInterval(() => fetchData(), 30000);
         }
 
-        // Formulaire
-        document.getElementById('productForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const name = document.getElementById('prodName').value;
-            const code = document.getElementById('prodCode').value;
-            const expiry = document.getElementById('prodExpiry').value;
-            
-            if (!name || !expiry) {
-                Swal.fire('Erreur', 'Nom et date d\'expiration requis', 'error');
-                return;
-            }
-            
-            const success = await addProduct(name, code, expiry);
-            if (success) {
-                document.getElementById('productForm').reset();
-                document.getElementById('prodCode').value = '';
-            }
+        // Focus sur le champ mot de passe au chargement
+        window.addEventListener('load', function() {
+            document.getElementById('passwordInput').focus();
         });
-
-        // Démarrer l'application
-        fetchData();
-        
-        // Rafraîchissement toutes les 30 secondes
-        setInterval(() => {
-            fetchData();
-        }, 30000);
     </script>
 </body>
 </html>
